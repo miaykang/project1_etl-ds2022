@@ -1,9 +1,9 @@
-"""Extract, transform and load the Palmer Penguins data.
+"""ETL palmer penguins data
 
-The pipeline reads a penguins CSV, cleans it, and writes the average body
-mass (in kilograms) for every species/island combination.
+pipeline will read a penguins CSV, clean it, and write the average body
+mass (in kilograms) for every species/island combo
 
-Configuration comes from environment variables (see .env.example):
+configuration comes from environment variables (see .env.example):
     INPUT_PATH  CSV to read      (default: data/penguins_sample.csv)
     OUTPUT_DIR  folder to write  (default: output)
 """
@@ -31,19 +31,16 @@ GRAMS_PER_KG = 1000.0
 
 @dataclass
 class TransformResult:
-    """Output of the transform stage."""
+    """output for transform stage"""
 
     summary: list[dict]
     duplicates_removed: int = 0
     rejected: list[tuple[int, str]] = field(default_factory=list)  # (row number after de-duplication, reason)
     valid_records: int = 0
 
-
-# --------------------------------------------------------------------------- #
-# Extract
-# --------------------------------------------------------------------------- #
+# extract:
 def extract(path: str | Path) -> list[dict]:
-    """Read the CSV at `path` and return one dict of strings per data row.
+    """read csv at path
 
     Raises FileNotFoundError if the file is absent and ValueError if a
     required column is missing from the header.
@@ -59,16 +56,12 @@ def extract(path: str | Path) -> list[dict]:
             raise ValueError(f"Input is missing required column(s): {', '.join(missing)}")
         return list(reader)
 
-
-# --------------------------------------------------------------------------- #
-# Transform
-# --------------------------------------------------------------------------- #
+# transform:
 def _is_missing(value: str | None) -> bool:
     return value is None or value.strip().lower() in MISSING_MARKERS
 
-
 def remove_duplicates(rows: list[dict]) -> tuple[list[dict], int]:
-    """Keep the first copy of every identical row; return (rows, number removed)."""
+    """keep the first copy of every identical row & return (rows, number removed)"""
     seen: set[tuple] = set()
     unique: list[dict] = []
     for row in rows:
@@ -78,13 +71,12 @@ def remove_duplicates(rows: list[dict]) -> tuple[list[dict], int]:
             unique.append(row)
     return unique, len(rows) - len(unique)
 
-
 def clean_row(row: dict) -> dict:
-    """Validate one raw row and return a typed record.
+    """validate one raw row and return a typed record
 
-    Converts body mass from grams (text) to kilograms (float) and lower-cases
-    the sex field (None when unknown). Raises ValueError with a readable
-    reason when the row cannot be used.
+    converts body mass from grams (text) to kilograms (float) and lower-cases
+    the sex field (None when unknown), raises ValueError with a readable
+    reason when the row cannot be used
     """
     species = (row.get("species") or "").strip()
     island = (row.get("island") or "").strip()
@@ -109,7 +101,6 @@ def clean_row(row: dict) -> dict:
         "body_mass_kg": mass_g / GRAMS_PER_KG,
     }
 
-
 def summarize(records: list[dict]) -> list[dict]:
     """Group records by (species, island); return count and mean mass in kg."""
     groups: dict[tuple[str, str], list[float]] = {}
@@ -124,7 +115,6 @@ def summarize(records: list[dict]) -> list[dict]:
         }
         for (species, island), masses in sorted(groups.items())
     ]
-
 
 def transform(rows: list[dict]) -> TransformResult:
     """Deduplicate, validate/convert, and summarize the extracted rows."""
@@ -146,10 +136,7 @@ def transform(rows: list[dict]) -> TransformResult:
         valid_records=len(records),
     )
 
-
-# --------------------------------------------------------------------------- #
-# Load
-# --------------------------------------------------------------------------- #
+# load:
 def load(summary: list[dict], output_dir: str | Path) -> Path:
     """Write the summary to `<output_dir>/penguin_summary.csv` and return its path."""
     output_dir = Path(output_dir)
@@ -162,12 +149,9 @@ def load(summary: list[dict], output_dir: str | Path) -> Path:
             writer.writerow({**row, "avg_body_mass_kg": f"{row['avg_body_mass_kg']:.3f}"})
     return out_path
 
-
-# --------------------------------------------------------------------------- #
-# Orchestration
-# --------------------------------------------------------------------------- #
+# run pipeline:
 def run_pipeline(input_path: str | Path, output_dir: str | Path) -> dict:
-    """Run extract -> transform -> load and return run metrics."""
+    """run extract -> transform -> load and return run metrics."""
     start = time.perf_counter()
     rows = extract(input_path)
     result = transform(rows)
@@ -184,7 +168,6 @@ def run_pipeline(input_path: str | Path, output_dir: str | Path) -> dict:
     logger.info("Run metrics: %s", metrics)
     return metrics
 
-
 def main() -> int:
     """Command-line entry point; returns a process exit code."""
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
@@ -196,7 +179,6 @@ def main() -> int:
         logger.error("Pipeline failed: %s", err)
         return 1
     return 0
-
 
 if __name__ == "__main__":
     sys.exit(main())

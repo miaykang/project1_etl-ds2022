@@ -1,1 +1,1 @@
-"""Palmer Penguins containerized ETL pipeline."""
+"""Palmer Penguins containerized ETL pipeline"""

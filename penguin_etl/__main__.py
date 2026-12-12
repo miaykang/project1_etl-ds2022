@@ -1,4 +1,4 @@
-"""Allow `python -m penguin_etl` to run the pipeline."""
+"""Allow `python -m penguin_etl` to run pipeline"""
 import sys
 
 from penguin_etl.pipeline import main
