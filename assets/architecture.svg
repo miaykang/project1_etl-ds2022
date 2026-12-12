@@ -18,7 +18,7 @@
   <!-- extract -->
   <rect x="235" y="105" width="150" height="90" rx="8" fill="#fff" stroke="#333" stroke-width="1.5"/>
   <text x="310" y="128" text-anchor="middle" font-weight="bold">Extract</text>
-  <text x="310" y="148" text-anchor="middle" font-size="12">Read CSV, check</text>
+  <text x="310" y="148" text-anchor="middle" font-size="12">read CSV, check</text>
   <text x="310" y="164" text-anchor="middle" font-size="12">required columns</text>
   <text x="310" y="180" text-anchor="middle" font-size="12">extract()</text>
 
@@ -27,13 +27,13 @@
   <text x="490" y="118" text-anchor="middle" font-weight="bold">Transform</text>
   <text x="490" y="138" text-anchor="middle" font-size="12">1. drop duplicate rows</text>
   <text x="490" y="154" text-anchor="middle" font-size="12">2. reject missing/invalid mass</text>
-  <text x="490" y="170" text-anchor="middle" font-size="12">3. grams → kg, normalize sex</text>
+  <text x="490" y="170" text-anchor="middle" font-size="12">3. grams → kg+ normalize sex</text>
   <text x="490" y="186" text-anchor="middle" font-size="12">4. avg mass by species+island</text>
 
   <!-- load -->
   <rect x="595" y="105" width="140" height="90" rx="8" fill="#fff" stroke="#333" stroke-width="1.5"/>
   <text x="665" y="128" text-anchor="middle" font-weight="bold">Load</text>
-  <text x="665" y="148" text-anchor="middle" font-size="12">Write summary CSV</text>
+  <text x="665" y="148" text-anchor="middle" font-size="12">write summary CSV</text>
   <text x="665" y="164" text-anchor="middle" font-size="12">+ log run metrics</text>
   <text x="665" y="180" text-anchor="middle" font-size="12">load()</text>
 

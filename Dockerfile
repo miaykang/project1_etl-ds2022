@@ -16,5 +16,5 @@ COPY data/ data/
 COPY expected/ expected/
 COPY pytest.ini .
 
-# Default: run the full ETL pipeline. Override the command to run the tests.
+# run full ETL pipeline
 CMD ["python", "-m", "penguin_etl"]
